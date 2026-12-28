@@ -39,6 +39,26 @@ pub enum Verdict {
     Fail,
 }
 
+impl std::fmt::Display for Rule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let name = match self {
+            Rule::ReadmeNonEmpty => "ReadmeNonEmpty",
+            Rule::CratePresent => "CratePresent",
+            Rule::TestsPresent => "TestsPresent",
+        };
+        write!(f, "{name}")
+    }
+}
+
+impl std::fmt::Display for Verdict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Verdict::Pass => write!(f, "PASS"),
+            Verdict::Fail => write!(f, "FAIL"),
+        }
+    }
+}
+
 /// Outcome of evaluating one rule against one manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Receipt {
