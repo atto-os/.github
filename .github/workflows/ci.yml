@@ -20,3 +20,24 @@ jobs:
       # Zero external dependencies: --offline keeps the build hermetic.
       # Drop --offline if a crate gains dependencies.
       - run: cargo test --offline --all-targets
+  fleet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      # Fleet lint: shallow-clone every public atto-os repo at its
+      # default branch and run the attos-policy runner over them.
+      # No secrets: public repos, plain https clones, default token
+      # only for listing repo names.
+      - name: Lint every fleet repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p fleet
+          gh api orgs/atto-os/repos --paginate --jq '.[] | select(.archived | not) | .name' \
+            | while read -r repo; do
+                git clone --quiet --depth 1 "https://github.com/atto-os/$repo.git" "fleet/$repo"
+              done
+          cargo run --offline -q --bin attos-policy -- fleet fleet
